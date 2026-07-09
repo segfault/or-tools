@@ -36,6 +36,8 @@
 
 #include <stddef.h>
 
+#include "ortools/base/base_export.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif  // __cplusplus
@@ -49,23 +51,24 @@ extern "C" {
 // pointer, and then delete with MathOptFreeInterrupter() when done. You cannot
 // copy or stack allocate this type.
 struct MathOptInterrupter;
+struct MathOptSolver;
 
 // Returns a new interrupter that has not been triggered. The caller must free
 // this with MathOptFreeInterrupter().
-struct MathOptInterrupter* MathOptNewInterrupter();
+OR_DLL struct MathOptInterrupter* MathOptNewInterrupter();
 
 // Frees interrupter, has no effect when interrupter is NULL.
-void MathOptFreeInterrupter(struct MathOptInterrupter* interrupter);
+OR_DLL void MathOptFreeInterrupter(struct MathOptInterrupter* interrupter);
 
 // Triggers the interrupter.
 //
 // Will CHECK fail if interrupter is NULL. This is threadsafe.
-void MathOptInterrupt(struct MathOptInterrupter* interrupter);
+OR_DLL void MathOptInterrupt(struct MathOptInterrupter* interrupter);
 
 // Checks if the interrupter is triggered.
 //
 // Will CHECK fail if interrupter is NULL. This is threadsafe.
-int MathOptIsInterrupted(const struct MathOptInterrupter* interrupter);
+OR_DLL int MathOptIsInterrupted(const struct MathOptInterrupter* interrupter);
 
 // Solves an optimization model with MathOpt and returns the result.
 //
@@ -101,14 +104,72 @@ int MathOptIsInterrupted(const struct MathOptInterrupter* interrupter);
 //
 // Returns 0 if successful and a nonzero value on failure (the value is an
 // absl::StatusCode enum).
-int MathOptSolve(const void* model, size_t model_size, int solver_type,
+OR_DLL int MathOptSolve(const void* model, size_t model_size, int solver_type,
                  struct MathOptInterrupter* interrupter, void** solve_result,
                  size_t* solve_result_size, char** status_msg);
+
+// Solves an optimization model with MathOpt and explicit parameter protos.
+//
+// This is the same operation as MathOptSolve(), but also accepts serialized
+// SolverInitializerProto, SolveParametersProto, and ModelSolveParametersProto
+// payloads. Any of these inputs may be NULL if the corresponding size is zero,
+// in which case a default/empty proto is used.
+OR_DLL int MathOptSolveWithParameters(
+    const void* model, size_t model_size, int solver_type,
+    const void* initializer, size_t initializer_size,
+    const void* parameters, size_t parameters_size,
+    const void* model_parameters, size_t model_parameters_size,
+    struct MathOptInterrupter* interrupter, void** solve_result,
+    size_t* solve_result_size, char** status_msg);
+
+// Creates an incremental MathOpt solver for the given model.
+//
+// Arguments:
+//   * model/model_size: serialized ModelProto for the initial model.
+//   * solver_type: which solver to use.
+//   * initializer/initializer_size: serialized SolverInitializerProto, or NULL
+//       and zero for defaults.
+//   * solver: output argument; on success receives a solver that must later be
+//       freed with MathOptFreeSolver().
+//   * status_msg: on failure, receives a human-readable error message that must
+//       be freed with MathOptFree().
+//
+// Returns 0 on success and a nonzero absl::StatusCode on failure.
+OR_DLL int MathOptNewSolver(const void* model, size_t model_size,
+                            int solver_type, const void* initializer,
+                            size_t initializer_size,
+                            struct MathOptSolver** solver, char** status_msg);
+
+// Frees a solver created by MathOptNewSolver(). If solver is NULL, has no
+// effect.
+OR_DLL void MathOptFreeSolver(struct MathOptSolver* solver);
+
+// Solves using an existing incremental solver with optional parameter protos.
+//
+// Any of parameters/model_parameters may be NULL if the corresponding size is
+// zero, in which case defaults are used.
+OR_DLL int MathOptSolverSolve(struct MathOptSolver* solver,
+                              const void* parameters, size_t parameters_size,
+                              const void* model_parameters,
+                              size_t model_parameters_size,
+                              struct MathOptInterrupter* interrupter,
+                              void** solve_result, size_t* solve_result_size,
+                              char** status_msg);
+
+// Applies a serialized ModelUpdateProto to an existing incremental solver.
+//
+// On success, *did_update is set to 1 if the underlying solver was updated in
+// place, or 0 if the update could not be applied incrementally and the solver
+// has entered a failed state (matching Solver::Update() semantics).
+OR_DLL int MathOptSolverUpdate(struct MathOptSolver* solver,
+                               const void* model_update,
+                               size_t model_update_size, int* did_update,
+                               char** status_msg);
 
 // Frees memory allocated by the MathOpt C API, e.g. the solve_result or
 // status_msg output arguments from MathOptSolve(). If `ptr` is NULL, has no
 // effect.
-void MathOptFree(void* ptr);
+OR_DLL void MathOptFree(void* ptr);
 
 #ifdef __cplusplus
 }  // extern "C"

@@ -15,6 +15,8 @@ syntax = "proto3";
 
 package operations_research.math_opt;
 
+option csharp_namespace = "Google.OrTools.MathOpt";
+
 import "ortools/math_opt/callback.proto";
 import "ortools/math_opt/infeasible_subsystem.proto";
 import "ortools/math_opt/model.proto";

@@ -16,6 +16,8 @@ syntax = "proto3";
 
 package operations_research.math_opt;
 
+option csharp_namespace = "Google.OrTools.MathOpt";
+
 // GLPK specific parameters for solving.
 //
 // Fields are optional to enable to capture user intention; if they set

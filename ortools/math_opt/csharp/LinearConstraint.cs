@@ -1,0 +1,63 @@
+// Copyright 2010-2025 Google LLC
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+using System;
+
+namespace Google.OrTools.MathOpt
+{
+    public sealed class LinearConstraint : IEquatable<LinearConstraint>
+    {
+        internal LinearConstraint(Model model, long id)
+        {
+            Model = model;
+            Id = id;
+        }
+
+        internal Model Model { get; }
+
+        public long Id { get; }
+
+        public string Name
+        {
+            get => Model.GetLinearConstraintName(Id);
+            set => Model.SetLinearConstraintName(Id, value);
+        }
+
+        public double LowerBound
+        {
+            get => Model.GetLinearConstraintLowerBound(Id);
+            set => Model.SetLinearConstraintLowerBound(Id, value);
+        }
+
+        public double UpperBound
+        {
+            get => Model.GetLinearConstraintUpperBound(Id);
+            set => Model.SetLinearConstraintUpperBound(Id, value);
+        }
+
+        public bool Equals(LinearConstraint other)
+        {
+            return other != null && ReferenceEquals(Model, other.Model) && Id == other.Id;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return Equals(obj as LinearConstraint);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Model, Id);
+        }
+    }
+}

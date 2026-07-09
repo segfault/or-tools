@@ -89,6 +89,14 @@
       <Link>pdlp/%(Filename)%(Extension)</Link>
     </Compile>
 
+    <Compile Include="@DOTNET_PROJECT_DIR@/ortools/math_opt/**/*.cs">
+      <Link>math_opt/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
+    <Compile Include="@PROJECT_SOURCE_DIR@/ortools/math_opt/csharp/**/*.cs"
+             Exclude="@PROJECT_SOURCE_DIR@/ortools/math_opt/csharp/**/*Tests.cs">
+      <Link>math_opt/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
+
     <Compile Include="@DOTNET_PROJECT_DIR@/ortools/sat/*.cs">
       <Link>sat/%(Filename)%(Extension)</Link>
     </Compile>

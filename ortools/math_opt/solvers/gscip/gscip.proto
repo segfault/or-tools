@@ -15,6 +15,8 @@ syntax = "proto3";
 
 package operations_research;
 
+option csharp_namespace = "Google.OrTools.Gscip";
+
 // Contains both the "SCIP parameters" and gSCIP only configuration. For the
 // SCIP parameters, the order of application is:
 //   1. Emphasis

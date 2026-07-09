@@ -147,8 +147,13 @@ if(USE_PDLP)
   file(GLOB_RECURSE pdlp_proto_dotnet_files RELATIVE ${PROJECT_SOURCE_DIR} "ortools/pdlp/*.proto")
   list(APPEND proto_dotnet_files ${pdlp_proto_dotnet_files})
 endif()
+if(BUILD_MATH_OPT)
+  file(GLOB_RECURSE math_opt_proto_dotnet_files RELATIVE ${PROJECT_SOURCE_DIR} "ortools/math_opt/*.proto")
+  list(APPEND proto_dotnet_files ${math_opt_proto_dotnet_files})
+endif()
 list(REMOVE_ITEM proto_dotnet_files "ortools/constraint_solver/demon_profiler.proto")
 list(REMOVE_ITEM proto_dotnet_files "ortools/constraint_solver/assignment.proto")
+list(REMOVE_ITEM proto_dotnet_files "ortools/math_opt/cpp/enums_test.proto")
 foreach(PROTO_FILE IN LISTS proto_dotnet_files)
   #message(STATUS "protoc proto(dotnet): ${PROTO_FILE}")
   get_filename_component(PROTO_DIR ${PROTO_FILE} DIRECTORY)
@@ -327,6 +332,13 @@ foreach(SUBPROJECT IN ITEMS
 endforeach()
 
 target_link_libraries(google-ortools-native PRIVATE dotnet_model_builder)
+
+if(BUILD_MATH_OPT)
+  target_sources(google-ortools-native PRIVATE
+    $<TARGET_OBJECTS:ortools_math_opt_core_c_api>)
+  target_link_libraries(google-ortools-native PRIVATE ortools_math_opt_core_c_api)
+  add_subdirectory(ortools/math_opt/csharp)
+endif()
 
 file(COPY ${PROJECT_SOURCE_DIR}/tools/doc/orLogo.png DESTINATION ${PROJECT_BINARY_DIR}/dotnet)
 set(DOTNET_LOGO_DIR "${PROJECT_BINARY_DIR}/dotnet")
